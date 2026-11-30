@@ -1,7 +1,7 @@
 #include <modules/game/mod.h>
 
 #include <modules/animation/mod.h>
-#include <modules/asset_server/mod.h>
+#include <modules/assets/mod.h>
 
 #include <modules/base/mod.h>
 #include <modules/base/components.h>
@@ -41,25 +41,17 @@ module::module(flecs::world &world) {
     world.import<physics::module>();
     world.import<animation::module>();
     world.import<scene::module>();
-    world.import<asset_server::module>();
+    world.import<assets::module>();
     world.import<character::module>();
     world.import<weapon::module>();
     world.import<render::module>();
 
     flecs::entity scene_entity = scene::create(world, "Scene");
     if (!scene_entity.is_alive()) {
-        asset_server::fini(world);
         CloseWindow();
         return;
     }
 
-    const asset_server::AssetTextureId player_atlas = asset_server::scene_texture(
-        world, scene_entity, "textures/character.png", asset_server::ASSET_PRIORITY_CRITICAL);
-
-    /*
-    const asset_server::AssetTextureId bullet_atlas = asset_server::scene_texture(
-        world, scene_entity, "textures/character.png", asset_server::ASSET_PRIORITY_CRITICAL);
-    */
 
     static animation::AnimationFrame idle_frames[2];
     for (int i = 0; i < 2; ++i) {
@@ -73,12 +65,17 @@ module::module(flecs::world &world) {
 
     flecs::entity player = scene::spawn(world, scene_entity, "Player");
     
+    assets::AssetId tex = assets::AssetServer::load("data/textures/character.png");
+    assets::AssetId tex1 = assets::AssetServer::load("data/textures/character1.png");
+    assets::AssetId tex2 = assets::AssetServer::load("data/textures/character2.png");
+    printf("tex_id: %u %u %u\n", tex.id, tex1.id, tex2.id);
+
     player.set<base::Transform2D>({{640.0f, 320.0f}, {2.0f, 2.0f}, 0.0f});
     player.set<character::CharacterControl>({});
     player.set<character::MoveSpeed>({150.0f, 150.0f});
     player.set<physics::Velocity>({{0.0f, 0.0f}, 0.0f});
     player.set<physics::WishVelocity>({{0.0f, 0.0f}, 0.0f});
-    player.set<render::Sprite>({player_atlas, {0.0f, 0.0f, 16.0f, 32.0f}});
+    player.set<render::Sprite>({tex, {0.0f, 0.0f, 16.0f, 32.0f}});
     player.set<animation::AnimationSet>({clips, 2});
     player.set<animation::Animator>({0, 0, 0.0f, false});
     player.set<physics::RectCollider>({16.0f, 32.0f});
@@ -91,7 +88,7 @@ module::module(flecs::world &world) {
         .set<physics::Velocity>({{50.0f, 50.0f}, 0.0f})
         .set<physics::RectCollider>({16.0f, 32.0f})
         .set<weapon::Damage>({5.0f})
-        .set<render::Sprite>({player_atlas, {0.0f, 0.0f, 16.0f, 16.0f}});
+        .set<render::Sprite>({tex2, {0.0f, 0.0f, 16.0f, 16.0f}});
     
     bullet.add<weapon::Projectile>();
 
@@ -124,7 +121,6 @@ module::module(flecs::world &world) {
     }
 
     scene::destroy(world, scene_entity);
-    asset_server::fini(world);
     CloseWindow();
 }
 

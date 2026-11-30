@@ -1,6 +1,6 @@
 add_subdirectory(base)
 add_subdirectory(animation)
-add_subdirectory(asset_server)
+add_subdirectory(assets)
 add_subdirectory(character)
 add_subdirectory(render)
 add_subdirectory(scene)

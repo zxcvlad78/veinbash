@@ -1,6 +1,6 @@
 #include <modules/render/mod.h>
 #include <modules/animation/mod.h>
-#include <modules/asset_server/mod.h>
+#include <modules/assets/mod.h>
 #include <modules/base/components.h>
 
 #include <raylib.h>
@@ -29,8 +29,7 @@ module::module(flecs::world &world) {
     world.system<const base::Transform2D, const Sprite>("DrawSprite")
         .kind(flecs::PostUpdate)
         .each([](flecs::iter &it, size_t, const base::Transform2D &t, const Sprite &s) {
-            asset_server::AssetServer *assets = asset_server::get(it.world());
-            const Texture2D *texture = asset_server::texture_fast(assets, s.texture);
+            const auto* texture = assets::AssetServer::get<Texture>(s.texture);
             if (!texture) return;
 
             Rectangle dest{

@@ -7,7 +7,7 @@ target_include_directories(vb_game PUBLIC
 target_link_libraries(vb_game PUBLIC
     vb_base
     vb_animation
-    vb_asset_server
+    vb_assets
     vb_character
     vb_render
     vb_scene

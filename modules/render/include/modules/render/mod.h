@@ -2,12 +2,13 @@
 
 #include <flecs.h>
 #include <raylib.h>
+#include <modules/assets/components.h>
 
 namespace vb {
 namespace render {
 
 struct Sprite {
-    u64 texture = 0;
+    assets::AssetId texture = assets::INVALID_ASSET_ID;
     Rectangle rect{0.0f, 0.0f, 0.0f, 0.0f};
 };
 

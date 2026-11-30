@@ -219,7 +219,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 target_link_libraries(${PROJECT_NAME} PRIVATE
     vb_base
     vb_animation
-    vb_asset_server
+    vb_assets
     vb_character
     vb_render
     vb_scene
