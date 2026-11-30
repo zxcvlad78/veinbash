@@ -5,6 +5,7 @@
 namespace vb {
 namespace weapon {
 
+struct Projectile {};
 
 struct Damage {
     f32 value;

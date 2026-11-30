@@ -16,13 +16,28 @@ module::module(flecs::world &world) {
         .set<base::Transform2D>(base::Transform2D())
         ;
     
-    world.observer<Damage>()
+    world.observer<const physics::RectCollider>()
+        .with<Damage>()
         .event<physics::CollisionEvent>()
-        .each([](flecs::entity self, Damage& dmg, physics::CollisionEvent& event) {
-            if (auto* health = event.entity.try_get_mut<character::Health>()) {
+        .each([](flecs::iter& it, size_t i, const physics::RectCollider&){
+            printf("damage!!\n");
+            const auto* event = it.param<physics::CollisionEvent>();
+            if (!event) return;
+            
+            printf("damage1!!\n");
+            const auto& dmg = it.entity(i).get<Damage>();
+
+            if (auto* health = event->entity.try_get_mut<character::Health>()) {
                 health->points -= dmg.value;
+                printf("damage2!!\n");
             }
 
+        });
+    world.observer<const physics::RectCollider>()
+        .with<Projectile, character::Health>()
+        .event<physics::CollisionEvent>()
+        .each([](flecs::entity e, const physics::RectCollider&) {
+            e.destruct();
         });
         
 }

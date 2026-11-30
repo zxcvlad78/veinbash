@@ -10,13 +10,16 @@
 #include <modules/physics/components.h>
 
 #include <modules/character/mod.h>
+#include <modules/character/components.h>
+
+#include <modules/weapon/mod.h>
+#include <modules/weapon/components.h>
+
 #include <modules/render/mod.h>
 #include <modules/scene/mod.h>
-#include <modules/weapon/mod.h>
 
 
 #include <raylib.h>
-#include <cstdio>
 
 namespace vb {
 namespace game {
@@ -51,13 +54,12 @@ module::module(flecs::world &world) {
     }
 
     const asset_server::AssetTextureId player_atlas = asset_server::scene_texture(
-        world, scene_entity, "atlas.png", asset_server::ASSET_PRIORITY_CRITICAL);
-    if (player_atlas == asset_server::ASSET_TEXTURE_INVALID) {
-        scene::destroy(world, scene_entity);
-        asset_server::fini(world);
-        CloseWindow();
-        return;
-    }
+        world, scene_entity, "textures/character.png", asset_server::ASSET_PRIORITY_CRITICAL);
+
+    /*
+    const asset_server::AssetTextureId bullet_atlas = asset_server::scene_texture(
+        world, scene_entity, "textures/character.png", asset_server::ASSET_PRIORITY_CRITICAL);
+    */
 
     static animation::AnimationFrame idle_frames[2];
     for (int i = 0; i < 2; ++i) {
@@ -70,13 +72,7 @@ module::module(flecs::world &world) {
     };
 
     flecs::entity player = scene::spawn(world, scene_entity, "Player");
-    if (!player.is_alive()) {
-        scene::destroy(world, scene_entity);
-        asset_server::fini(world);
-        CloseWindow();
-        return;
-    }
-
+    
     player.set<base::Transform2D>({{640.0f, 320.0f}, {2.0f, 2.0f}, 0.0f});
     player.set<character::CharacterControl>({});
     player.set<character::MoveSpeed>({150.0f, 150.0f});
@@ -85,8 +81,19 @@ module::module(flecs::world &world) {
     player.set<render::Sprite>({player_atlas, {0.0f, 0.0f, 16.0f, 32.0f}});
     player.set<animation::AnimationSet>({clips, 2});
     player.set<animation::Animator>({0, 0, 0.0f, false});
+    player.set<physics::RectCollider>({16.0f, 32.0f});
 
     animation::play(world, player, "idle");
+
+    
+    auto bullet = scene::spawn(world, scene_entity, "BulletSuka")
+        .set<base::Transform2D>({{0.0f, 0.0f}, {2.0f, 2.0f}, 0.0f})
+        .set<physics::Velocity>({{50.0f, 50.0f}, 0.0f})
+        .set<physics::RectCollider>({16.0f, 32.0f})
+        .set<weapon::Damage>({5.0f})
+        .set<render::Sprite>({player_atlas, {0.0f, 0.0f, 16.0f, 16.0f}});
+    
+    bullet.add<weapon::Projectile>();
 
     flecs::entity physics_pipeline = world.pipeline("Physics")
         .with(flecs::System)
