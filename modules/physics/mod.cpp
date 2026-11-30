@@ -76,7 +76,7 @@ module::module(flecs::world &world) {
                     sminy < omaxy && smaxy > ominy;
 
                 if (overlap) {
-                    CollisionEvent evt{self, other};
+                    CollisionEvent evt{ other};
                     w.event<CollisionEvent>().ctx(evt).emit();
                 }
             });

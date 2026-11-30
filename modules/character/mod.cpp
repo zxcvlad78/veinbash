@@ -1,7 +1,9 @@
 #include <modules/character/mod.h>
+#include <modules/character/components.h>
 #include <modules/base/components.h>
 #include <modules/physics/mod.h>
 #include <modules/physics/components.h>
+
 
 #include <raylib.h>
 

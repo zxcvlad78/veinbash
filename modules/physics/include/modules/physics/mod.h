@@ -1,5 +1,6 @@
 #pragma once
 #include <flecs.h>
+#include <raylib.h>
 #include <cmath>
 
 namespace vb {

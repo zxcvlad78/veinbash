@@ -6,4 +6,6 @@ target_include_directories(vb_weapon PUBLIC
 
 target_link_libraries(vb_weapon PUBLIC
     vb_base
+    vb_physics
+    vb_character
 )

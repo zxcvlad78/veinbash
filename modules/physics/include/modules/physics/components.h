@@ -21,7 +21,7 @@ struct RectCollider {
     Vector2 size = { 0.0f, 0.0f };
 };
 
-struct CollisionEvent { flecs::entity a; flecs::entity b; };
+struct CollisionEvent { flecs::entity entity; }; 
 
 }
 }
