@@ -9,7 +9,11 @@ namespace weapon {
 
 module::module(flecs::world &world) {
     world.module<module>();
+    
     world.component<Weapon>();
+    world.component<Damage>();
+    world.component<Projectile>();
+
 
     flecs::entity bullet_prefab = world.prefab("bullet_suka")
         .set<Damage>(7.8f)
@@ -34,7 +38,7 @@ module::module(flecs::world &world) {
 
         });
     world.observer<const physics::RectCollider>()
-        .with<Projectile, character::Health>()
+        .with<Projectile>()
         .event<physics::CollisionEvent>()
         .each([](flecs::entity e, const physics::RectCollider&) {
             e.destruct();

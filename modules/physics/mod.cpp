@@ -76,12 +76,16 @@ module::module(flecs::world &world) {
                     sminy < omaxy && smaxy > ominy;
 
                 if (overlap) {
-                    CollisionEvent evt{other};
                     w.event<CollisionEvent>()
                         .id<RectCollider>()
                         .entity(self)
-                        .ctx(evt)
-                        .enqueue();
+                        .ctx(physics::CollisionEvent({other}))
+                        .emit();
+                    w.event<CollisionEvent>()
+                        .id<RectCollider>()
+                        .entity(other)
+                        .ctx(physics::CollisionEvent({self}))
+                        .emit();
                 }
             });
         });
