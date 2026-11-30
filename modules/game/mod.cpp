@@ -63,32 +63,27 @@ module::module(flecs::world &world) {
         {"walk", idle_frames, 2, 10.0f, true},
     };
 
-    flecs::entity player = scene::spawn(world, scene_entity, "Player");
-    
-    assets::AssetId tex = assets::AssetServer::load("data/textures/character.png");
-    assets::AssetId tex1 = assets::AssetServer::load("data/textures/character1.png");
-    assets::AssetId tex2 = assets::AssetServer::load("data/textures/character2.png");
-    printf("tex_id: %u %u %u\n", tex.id, tex1.id, tex2.id);
-
-    player.set<base::Transform2D>({{640.0f, 320.0f}, {2.0f, 2.0f}, 0.0f});
-    player.set<character::CharacterControl>({});
-    player.set<character::MoveSpeed>({150.0f, 150.0f});
-    player.set<physics::Velocity>({{0.0f, 0.0f}, 0.0f});
-    player.set<physics::WishVelocity>({{0.0f, 0.0f}, 0.0f});
-    player.set<render::Sprite>({tex, {0.0f, 0.0f, 16.0f, 32.0f}});
-    player.set<animation::AnimationSet>({clips, 2});
-    player.set<animation::Animator>({0, 0, 0.0f, false});
-    player.set<physics::RectCollider>({16.0f, 32.0f});
+    assets::AssetId player_texture = assets::AssetServer::load("textures/character.png");
+    flecs::entity player = scene::spawn(world, scene_entity, "Player")
+        .set<base::Transform2D>({{640.0f, 320.0f}, {2.0f, 2.0f}, 0.0f})
+        .set<character::CharacterControl>({})
+        .set<character::MoveSpeed>({150.0f, 150.0f})
+        .set<physics::Velocity>({{0.0f, 0.0f}, 0.0f})
+        .set<physics::WishVelocity>({{0.0f, 0.0f}, 0.0f})
+        .set<render::Sprite>({player_texture, {0.0f, 0.0f, 16.0f, 32.0f}})
+        .set<animation::AnimationSet>({clips, 2})
+        .set<animation::Animator>({0, 0, 0.0f, false})
+        .set<physics::RectCollider>({16.0f, 32.0f});
 
     animation::play(world, player, "idle");
 
-    
+    assets::AssetId bullet_texture = assets::AssetServer::load("textures/bullet.png");
     auto bullet = scene::spawn(world, scene_entity, "BulletSuka")
         .set<base::Transform2D>({{0.0f, 0.0f}, {2.0f, 2.0f}, 0.0f})
         .set<physics::Velocity>({{50.0f, 50.0f}, 0.0f})
         .set<physics::RectCollider>({16.0f, 32.0f})
         .set<weapon::Damage>({5.0f})
-        .set<render::Sprite>({tex2, {0.0f, 0.0f, 16.0f, 16.0f}});
+        .set<render::Sprite>({bullet_texture, {0.0f, 0.0f, 16.0f, 16.0f}});
     
     bullet.add<weapon::Projectile>();
 

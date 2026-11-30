@@ -82,13 +82,12 @@ namespace AssetServer {
     void init(ecs_world_t* world);
     void shutdown();
 
+    void set_workspace(const char* workspace);
+
     AssetId load(const char* filepath);
     void unload(AssetId asset);
     bool is_loaded(AssetId asset);
 
-    // Each argument may be a single extension or a comma-separated list, e.g.:
-    //   register_type<Texture, parse, unload>(".png", ".jpg, .webp");
-    // All extensions share one canonical type id for T.
     template <typename T, TypedParseFn<T> ParseFn, TypedUnloadFn<T> UnloadFn = nullptr, typename... ExtLists>
     void register_type(ExtLists... ext_lists) {
         AssetStorage<T>::pool.ensure_init();

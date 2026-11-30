@@ -126,6 +126,8 @@ namespace {
         ExtensionRecord extensions[256];
         uint16_t extension_count;
 
+        char workspace[256];
+
         SpscQueue<IoRequest, 512> request_queue;
         SpscQueue<IoResult, 512>  result_queue;
         std::atomic<bool> running{false};
@@ -320,13 +322,32 @@ namespace AssetServer {
         g_ctx = nullptr;
     }
 
+    void set_workspace(const char* workspace) {
+        if (!g_ctx) return;
+
+        g_ctx->workspace[0] = '\0';
+        if (!workspace) return;
+
+        strncpy(g_ctx->workspace, workspace, sizeof(g_ctx->workspace) - 1);
+        g_ctx->workspace[sizeof(g_ctx->workspace) - 1] = '\0';
+    }
+
     AssetId load(const char* filepath) {
         if (!g_ctx || !filepath) return INVALID_ASSET_ID;
 
-        flecs::entity existing = g_ctx->world.lookup(filepath);
+        char full_path[256];
+        if (g_ctx->workspace[0]) {
+            const int written = snprintf(full_path, sizeof(full_path), "%s%s", g_ctx->workspace, filepath);
+            if (written < 0 || written >= static_cast<int>(sizeof(full_path))) return INVALID_ASSET_ID;
+        } else {
+            strncpy(full_path, filepath, sizeof(full_path) - 1);
+            full_path[sizeof(full_path) - 1] = '\0';
+        }
+
+        flecs::entity existing = g_ctx->world.lookup(full_path);
         if (existing.is_valid()) return {existing.id()};
 
-        const char* dot = strrchr(filepath, '.');
+        const char* dot = strrchr(full_path, '.');
         if (!dot) return INVALID_ASSET_ID;
 
         AssetTypeID type_id = INVALID_ASSET_TYPE;
@@ -338,10 +359,10 @@ namespace AssetServer {
         }
         if (type_id == INVALID_ASSET_TYPE) return INVALID_ASSET_ID;
 
-        flecs::entity e = g_ctx->world.entity(filepath);
+        flecs::entity e = g_ctx->world.entity(full_path);
 
         AssetPath p{};
-        strncpy(p.path, filepath, sizeof(p.path) - 1);
+        strncpy(p.path, full_path, sizeof(p.path) - 1);
         p.path[sizeof(p.path) - 1] = '\0';
 
         IoRequest req{};
