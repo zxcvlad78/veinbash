@@ -213,7 +213,7 @@ add_executable(${PROJECT_NAME}
 )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
-    $<$<CONFIG:Debug>:DEFAULT_WP_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data">
+    $<$<CONFIG:Debug>:DEFAULT_WP_DIR="../../../data/">
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

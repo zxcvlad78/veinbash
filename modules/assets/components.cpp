@@ -126,8 +126,6 @@ namespace {
         ExtensionRecord extensions[256];
         uint16_t extension_count;
 
-        char workspace[256];
-
         SpscQueue<IoRequest, 512> request_queue;
         SpscQueue<IoResult, 512>  result_queue;
         std::atomic<bool> running{false};
@@ -223,6 +221,7 @@ namespace AssetServer::detail {
 } 
 
 namespace AssetServer {
+    char* workspace = "";
 
     void init(::ecs_world_t* c_world) {
         if (!c_world || g_ctx) return;
@@ -322,22 +321,12 @@ namespace AssetServer {
         g_ctx = nullptr;
     }
 
-    void set_workspace(const char* workspace) {
-        if (!g_ctx) return;
-
-        g_ctx->workspace[0] = '\0';
-        if (!workspace) return;
-
-        strncpy(g_ctx->workspace, workspace, sizeof(g_ctx->workspace) - 1);
-        g_ctx->workspace[sizeof(g_ctx->workspace) - 1] = '\0';
-    }
-
     AssetId load(const char* filepath) {
         if (!g_ctx || !filepath) return INVALID_ASSET_ID;
 
         char full_path[256];
-        if (g_ctx->workspace[0]) {
-            const int written = snprintf(full_path, sizeof(full_path), "%s%s", g_ctx->workspace, filepath);
+        if (workspace[0]) {
+            const int written = snprintf(full_path, sizeof(full_path), "%s%s", workspace, filepath);
             if (written < 0 || written >= static_cast<int>(sizeof(full_path))) return INVALID_ASSET_ID;
         } else {
             strncpy(full_path, filepath, sizeof(full_path) - 1);

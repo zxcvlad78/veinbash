@@ -8,6 +8,7 @@ module::module(flecs::world &world) {
     world.module<module>();
 
     world.component<Transform2D>();
+    world.component<AppArgs>();
 }
 
 } // namespace base
