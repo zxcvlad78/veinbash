@@ -107,9 +107,13 @@ namespace {
     };
 
     struct AssetHandler {
-        char extension[16];
         AssetServer::detail::ErasedParseFn parse_fn;
         AssetServer::detail::ErasedUnloadFn unload_fn;
+    };
+
+    struct ExtensionRecord {
+        char extension[16];
+        AssetTypeID type_id;
     };
 
     constexpr uint16_t MAX_ASSET_TYPES = 256;
@@ -118,6 +122,9 @@ namespace {
         flecs::world world;
         AssetHandler handlers[MAX_ASSET_TYPES];
         uint16_t handler_count;
+
+        ExtensionRecord extensions[256];
+        uint16_t extension_count;
 
         SpscQueue<IoRequest, 512> request_queue;
         SpscQueue<IoResult, 512>  result_queue;
@@ -175,16 +182,24 @@ namespace {
 
 namespace AssetServer::detail {
 
-    AssetTypeID register_erased(const char* ext, ErasedParseFn parse_fn, ErasedUnloadFn unload_fn) {
+    AssetTypeID register_type_id(ErasedParseFn parse_fn, ErasedUnloadFn unload_fn) {
         if (!g_ctx || g_ctx->handler_count >= MAX_ASSET_TYPES) return INVALID_ASSET_TYPE;
 
         AssetTypeID id = g_ctx->handler_count++;
         AssetHandler& h = g_ctx->handlers[id];
-        strncpy(h.extension, ext, sizeof(h.extension) - 1);
-        h.extension[sizeof(h.extension) - 1] = '\0';
         h.parse_fn = parse_fn;
         h.unload_fn = unload_fn;
         return id;
+    }
+
+    void register_extension(AssetTypeID type_id, const char* ext, size_t len) {
+        if (!g_ctx || type_id == INVALID_ASSET_TYPE || len == 0 || len >= 16) return;
+        if (g_ctx->extension_count >= 256) return;
+
+        ExtensionRecord& e = g_ctx->extensions[g_ctx->extension_count++];
+        memcpy(e.extension, ext, len);
+        e.extension[len] = '\0';
+        e.type_id = type_id;
     }
 
     bool get_raw_pool_info(AssetId asset, AssetTypeID expected_type, uint32_t* out_idx, uint32_t* out_gen) {
@@ -256,8 +271,10 @@ namespace AssetServer {
                         continue;
                     }
 
-                    if (!res.success) {
+                    if (!res.success || meta->type_id >= g_ctx->handler_count) {
                         meta->state = AssetState::Failed;
+                        free(res.data);
+                        res.data = nullptr;
                         continue;
                     }
 
@@ -313,9 +330,9 @@ namespace AssetServer {
         if (!dot) return INVALID_ASSET_ID;
 
         AssetTypeID type_id = INVALID_ASSET_TYPE;
-        for (uint16_t i = 0; i < g_ctx->handler_count; ++i) {
-            if (strcmp(dot, g_ctx->handlers[i].extension) == 0) {
-                type_id = i;
+        for (uint16_t i = 0; i < g_ctx->extension_count; ++i) {
+            if (strcmp(dot, g_ctx->extensions[i].extension) == 0) {
+                type_id = g_ctx->extensions[i].type_id;
                 break;
             }
         }

@@ -37,10 +37,7 @@ namespace types {
 
 
 void init() {
-    AssetServer::register_type<Texture, parse_texture, unload_texture>(".png");
-    AssetServer::register_type<Texture, parse_texture, unload_texture>(".jpg");
-    AssetServer::register_type<Texture2D, parse_texture, unload_texture>(".png");
-    AssetServer::register_type<Texture2D, parse_texture, unload_texture>(".jpg");
+    AssetServer::register_type<Texture, parse_texture, unload_texture>(".png", ".jpg");
 }
 
 } // namespace types

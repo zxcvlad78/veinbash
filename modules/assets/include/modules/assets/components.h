@@ -73,7 +73,8 @@ namespace AssetServer::detail {
     typedef bool (*ErasedParseFn)(const uint8_t* bytes, size_t size, uint32_t* out_idx, uint32_t* out_gen);
     typedef void (*ErasedUnloadFn)(uint32_t idx);
 
-    AssetTypeID register_erased(const char* ext, ErasedParseFn parse_fn, ErasedUnloadFn unload_fn);
+    AssetTypeID register_type_id(ErasedParseFn parse_fn, ErasedUnloadFn unload_fn);
+    void register_extension(AssetTypeID type_id, const char* ext, size_t len);
     bool get_raw_pool_info(AssetId asset, AssetTypeID expected_type, uint32_t* out_idx, uint32_t* out_gen);
 }
 
@@ -85,8 +86,11 @@ namespace AssetServer {
     void unload(AssetId asset);
     bool is_loaded(AssetId asset);
 
-    template <typename T, TypedParseFn<T> ParseFn, TypedUnloadFn<T> UnloadFn = nullptr>
-    void register_type(const char* ext) {
+    // Each argument may be a single extension or a comma-separated list, e.g.:
+    //   register_type<Texture, parse, unload>(".png", ".jpg, .webp");
+    // All extensions share one canonical type id for T.
+    template <typename T, TypedParseFn<T> ParseFn, TypedUnloadFn<T> UnloadFn = nullptr, typename... ExtLists>
+    void register_type(ExtLists... ext_lists) {
         AssetStorage<T>::pool.ensure_init();
 
         detail::ErasedParseFn parse_wrapper = [](const uint8_t* bytes, size_t size, uint32_t* out_idx, uint32_t* out_gen) -> bool {
@@ -102,7 +106,26 @@ namespace AssetServer {
             AssetStorage<T>::pool.free(idx);
         };
 
-        AssetStorage<T>::type_id = detail::register_erased(ext, parse_wrapper, unload_wrapper);
+        if (AssetStorage<T>::type_id == INVALID_ASSET_TYPE) {
+            AssetStorage<T>::type_id = detail::register_type_id(parse_wrapper, unload_wrapper);
+        }
+
+        auto register_list = [](const char* extensions) {
+            if (!extensions) return;
+            const char* p = extensions;
+            while (*p) {
+                while (*p == ' ' || *p == '\t') ++p;
+                const char* start = p;
+                while (*p && *p != ',') ++p;
+                const char* end = p;
+                while (end > start && (end[-1] == ' ' || end[-1] == '\t')) --end;
+                if (end > start) {
+                    detail::register_extension(AssetStorage<T>::type_id, start, static_cast<size_t>(end - start));
+                }
+                if (*p == ',') ++p;
+            }
+        };
+        (register_list(ext_lists), ...);
     }
 
     template <typename T>
