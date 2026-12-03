@@ -1,6 +1,6 @@
 set -e
 
-OUT="out/build"
+OUT="out/build/"
 EXENAME="veinbash"
 BUILDTYPE="Debug"
 DELETECACHE=0
@@ -47,18 +47,19 @@ for command in "$@"; do
     esac
 done
 
+cd $OUT
 if [ "$DELETECACHE" -eq 1 ]; then
-    rm -f "$OUT"/CMakeCache.txt
+    rm -f CMakeCache.txt
 fi
 
 if [ "$CONFIGURE" -eq 1 ]; then
-    cmake -S . -B "$OUT" -DCMAKE_BUILD_TYPE="$BUILDTYPE"
+    cmake -S .. -B .  -DCMAKE_BUILD_TYPE="$BUILDTYPE"
 fi
 
 if [ "$BUILD" -eq 1 ]; then
-    cmake --build "$OUT" -j"$(nproc)"
+    cmake --build . -j"$(nproc)"
 fi
 
 if [ "$RUN" -eq 1 ]; then
-    ./"$OUT"/"$EXENAME"
+    ./"$EXENAME"
 fi

@@ -1,9 +1,9 @@
 #include <raylib.h>
 #include <modules/assets/components.h>
-#include <modules/assets/types.h>
+#include <modules/render/types.h>
 #include <stdint.h>
 #include <stddef.h>
-
+                
 namespace {
     bool parse_texture(const uint8_t* bytes, size_t size, Texture2D* out_tex) {
         const char* file_type = ".png";
@@ -32,14 +32,11 @@ namespace {
 }
 
 namespace vb {
-namespace assets {
-namespace types {
-
+namespace render {
 
 void init() {
-    AssetServer::register_type<Texture, parse_texture, unload_texture>(".png", ".jpg");
+    assets::AssetServer::register_type<Texture, parse_texture, unload_texture>(".png", ".jpg");
 }
 
-} // namespace types
-} // namespace assets
-} // namespace vb
+}
+}
