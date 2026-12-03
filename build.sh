@@ -47,19 +47,19 @@ for command in "$@"; do
     esac
 done
 
-cd $OUT
+
 if [ "$DELETECACHE" -eq 1 ]; then
-    rm -f CMakeCache.txt
+    rm -f $OUT/CMakeCache.txt
 fi
 
 if [ "$CONFIGURE" -eq 1 ]; then
-    cmake -S .. -B .  -DCMAKE_BUILD_TYPE="$BUILDTYPE"
+    cmake -S . -B $OUT  -DCMAKE_BUILD_TYPE="$BUILDTYPE"
 fi
 
 if [ "$BUILD" -eq 1 ]; then
-    cmake --build . -j"$(nproc)"
+    cmake --build $OUT -j"$(nproc)"
 fi
 
 if [ "$RUN" -eq 1 ]; then
-    ./"$EXENAME"
+    ./"$OUT$EXENAME"
 fi

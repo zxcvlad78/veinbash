@@ -1,4 +1,5 @@
 #include <modules/render/mod.h>
+#include <modules/render/assets.h>
 #include <modules/animation/mod.h>
 #include <modules/assets/mod.h>
 #include <modules/base/components.h>
@@ -9,10 +10,14 @@
 namespace vb {
 namespace render {
 
+void assets();
+
 module::module(flecs::world &world) {
     world.module<module>();
 
     world.component<Sprite>();
+    assets();
+
 
     world.system<Sprite, animation::Animator, const animation::AnimationSet>("SpriteAnimation")
         .each([](Sprite &sprite, animation::Animator &anim, const animation::AnimationSet &set) {

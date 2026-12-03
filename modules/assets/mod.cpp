@@ -25,14 +25,10 @@ namespace assets {
 module::module(flecs::world &world) {
     world.module<module>();
 
-    printf("[AssetServer] mod\n");
-
     if (const auto* args = world.try_get<base::AppArgs>()) {
-        printf("[AssetServer] args\n");
         char *wp;
         parse_args(args->argc, args->argv, &wp);
         vb::assets::AssetServer::workspace = wp;
-        printf("[AssetServer] workspace: %s\n", wp); 
     }
 
     AssetServer::init(world);

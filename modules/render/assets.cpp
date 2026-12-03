@@ -1,6 +1,6 @@
 #include <raylib.h>
 #include <modules/assets/components.h>
-#include <modules/render/types.h>
+#include <modules/render/assets.h>
 #include <stdint.h>
 #include <stddef.h>
                 
@@ -34,7 +34,7 @@ namespace {
 namespace vb {
 namespace render {
 
-void init() {
+void assets() {
     assets::AssetServer::register_type<Texture, parse_texture, unload_texture>(".png", ".jpg");
 }
 
