@@ -1,8 +1,8 @@
 set -e
 
-OUT="out/build/"
+PRESET="debug-ninja"
+OUT="out/build/${PRESET}"
 EXENAME="veinbash"
-BUILDTYPE="Debug"
 DELETECACHE=0
 CONFIGURE=0
 BUILD=0
@@ -22,44 +22,64 @@ Usage:
 EOF
 }
 
-if [ $# -eq 0 ]; then
-    usage
-    exit 0
-fi
-
-for command in "$@"; do
-    case "$command" in
+while [ $# -gt 0 ]; do
+    case "$1" in
         -h|--help|help)
             usage
             exit 0
             ;;
-        -dc|--deletecache) DELETECACHE=1 ;;
-        -c|--configure) CONFIGURE=1 ;;
-        -b|--build) BUILD=1 ;;
-        -r|--run) RUN=1 ;;
-        br) BUILD=1; RUN=1 ;;
-        cbr) CONFIGURE=1; BUILD=1; RUN=1 ;;
+        -o|--out)
+            if [ -n "$2" ]; then
+                OUT="$2"
+                shift
+            else
+                echo "Error: $1 requires a directory argument" >&2
+                exit 1
+            fi
+            ;;
+        -dc|--deletecache)
+            DELETECACHE=1
+            ;;
+        -c|--configure)
+            CONFIGURE=1
+            ;;
+        -b|--build)
+            BUILD=1
+            ;;
+        -r|--run)
+            RUN=1
+            ;;
+        br)
+            BUILD=1
+            RUN=1
+            ;;
+        cbr)
+            CONFIGURE=1
+            BUILD=1
+            RUN=1
+            ;;
         *)
-            echo "unknown command: '$command'" >&2
+            echo "Unknown command: $1" >&2
             usage >&2
             exit 1
             ;;
     esac
+    shift
 done
 
 
 if [ "$DELETECACHE" -eq 1 ]; then
-    rm -f $OUT/CMakeCache.txt
+    rm -f "${OUT}/CMakeCache.txt"
 fi
 
 if [ "$CONFIGURE" -eq 1 ]; then
-    cmake -S . -B $OUT  -DCMAKE_BUILD_TYPE="$BUILDTYPE"
+    cmake -S . -B "$OUT" --preset "$PRESET"
 fi
 
 if [ "$BUILD" -eq 1 ]; then
-    cmake --build $OUT -j"$(nproc)"
+    cmake --build "$OUT"
 fi
 
 if [ "$RUN" -eq 1 ]; then
-    ./"$OUT$EXENAME"
+    "./${OUT}/${EXENAME}"
 fi
