@@ -64,7 +64,6 @@ module::module(flecs::world &world) {
     };
 
     assets::AssetId player_texture = assets::AssetServer::load("textures/character.png");
-    printf("player_texture: %u\n", player_texture);    
 
     flecs::entity player = scene::spawn(world, scene_entity, "Player")
         .set<base::Transform2D>({{640.0f, 320.0f}, {2.0f, 2.0f}, 0.0f})

@@ -221,7 +221,7 @@ namespace AssetServer::detail {
 } 
 
 namespace AssetServer {
-    char* workspace = "";
+    const char* workspace = nullptr;
 
     void init(::ecs_world_t* c_world) {
         if (!c_world || g_ctx) return;
@@ -325,7 +325,7 @@ namespace AssetServer {
         if (!g_ctx || !filepath) return INVALID_ASSET_ID;
 
         char full_path[256];
-        if (workspace[0]) {
+        if (workspace && workspace[0]) {
             const int written = snprintf(full_path, sizeof(full_path), "%s%s", workspace, filepath);
             if (written < 0 || written >= static_cast<int>(sizeof(full_path))) return INVALID_ASSET_ID;
         } else {

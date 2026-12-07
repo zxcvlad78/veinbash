@@ -1,2 +1,2 @@
 CompileFlags:
-  CompilationDatabase: out/build
+  CompilationDatabase: out/build/debug-ninja/

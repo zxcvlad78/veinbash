@@ -82,7 +82,7 @@ namespace AssetServer {
     void init(ecs_world_t* world);
     void shutdown();
 
-    extern char* workspace;
+    extern const char* workspace;
 
     AssetId load(const char* filepath);
     void unload(AssetId asset);
