@@ -74,7 +74,7 @@ module::module(flecs::world &world) {
         .set<physics::WishVelocity>({{0.0f, 0.0f}, 0.0f})
         .set<render::Sprite>({player_texture, {0.0f, 0.0f, 16.0f, 32.0f}})
         .set<animation::Animator>({0, 0, 0, 0.0f, false})
-        .set<physics::RectCollider>({32.0f, 64.0f});
+        .set<physics::RectCollider>({16.0f, 32.0f});
 
     animation::play(world, player, "idle");
 
@@ -82,7 +82,7 @@ module::module(flecs::world &world) {
     auto bullet = scene::spawn(world, scene_entity, "BulletSuka")
         .set<base::Transform2D>({{0.0f, 0.0f}, {2.0f, 2.0f}, 0.0f})
         .set<physics::Velocity>({{50.0f, 50.0f}, 0.0f})
-        .set<physics::RectCollider>({32.0f, 32.0f})
+        .set<physics::RectCollider>({16.0f, 16.0f})
         .set<weapon::Damage>({5.0f})
         .set<render::Sprite>({bullet_texture, {0.0f, 0.0f, 16.0f, 16.0f}});
     

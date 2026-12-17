@@ -10,15 +10,22 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(FetchContent)
 include(ExternalProject)
 
-set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(RAYLIB_VERSION 6.0)
+find_package(raylib ${RAYLIB_VERSION} QUIET)
+if (NOT raylib_FOUND)
+  include(FetchContent)
+  FetchContent_Declare(
+    raylib
+    DOWNLOAD_EXTRACT_TIMESTAMP OFF
+    URL https://github.com/raysan5/raylib/archive/refs/tags/${RAYLIB_VERSION}.tar.gz
+  )
+  FetchContent_GetProperties(raylib)
+  if (NOT raylib_POPULATED)
+    set(FETCHCONTENT_QUIET NO)
+    FetchContent_MakeAvailable(raylib)
+  endif()
+endif()
 
-FetchContent_Declare(raylib
-    GIT_REPOSITORY https://github.com/raysan5/raylib.git
-    GIT_TAG 6.2
-    GIT_SHALLOW TRUE
-)
-
-FetchContent_MakeAvailable(raylib)
 
 set(FLECS_SHARED OFF CACHE BOOL "" FORCE)
 set(FLECS_STATIC ON CACHE BOOL "" FORCE)
@@ -196,7 +203,7 @@ endif()
 
 add_dependencies(lua luajit_external)
 
-option(VB_UNITY_BUILD "Enable unity build (disable for clangd/IDE analysis)" OFF)
+option(VB_UNITY_BUILD "Enable unity build" OFF)
 set(CMAKE_UNITY_BUILD ${VB_UNITY_BUILD})
 set(CMAKE_UNITY_BUILD_BATCH_SIZE 16)
 

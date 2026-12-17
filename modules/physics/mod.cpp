@@ -51,8 +51,8 @@ module::module(flecs::world &world) {
             flecs::world w = it.world();
             flecs::entity self = it.entity(i);
 
-            const float shw = rc.size.x * 0.5f;
-            const float shh = rc.size.y * 0.5f;
+            const float shw = (rc.size.x * 0.5f) * t.scale.x;
+            const float shh = (rc.size.y * 0.5f) * t.scale.y;
             const float sminx = t.translation.x - shw;
             const float smaxx = t.translation.x + shw;
             const float sminy = t.translation.y - shh;
@@ -64,8 +64,8 @@ module::module(flecs::world &world) {
                 flecs::entity other = it2.entity(j);
                 if (self.id() >= other.id()) return;
 
-                const float ohw = orc.size.x * 0.5f;
-                const float ohh = orc.size.y * 0.5f;
+                const float ohw = (orc.size.x * 0.5f) * ot.scale.x;
+                const float ohh = (orc.size.y * 0.5f) * ot.scale.y;
                 const float ominx = ot.translation.x - ohw;
                 const float omaxx = ot.translation.x + ohw;
                 const float ominy = ot.translation.y - ohh;
