@@ -1,6 +1,7 @@
 #include <modules/game/mod.h>
 
 #include <modules/animation/mod.h>
+#include <modules/animation/components.h>
 #include <modules/assets/mod.h>
 
 #include <modules/base/mod.h>
@@ -72,8 +73,7 @@ module::module(flecs::world &world) {
         .set<physics::Velocity>({{0.0f, 0.0f}, 0.0f})
         .set<physics::WishVelocity>({{0.0f, 0.0f}, 0.0f})
         .set<render::Sprite>({player_texture, {0.0f, 0.0f, 16.0f, 32.0f}})
-        .set<animation::AnimationSet>({clips, 2})
-        .set<animation::Animator>({0, 0, 0.0f, false})
+        .set<animation::Animator>({0, 0, 0, 0.0f, false})
         .set<physics::RectCollider>({32.0f, 64.0f});
 
     animation::play(world, player, "idle");

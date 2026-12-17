@@ -1,4 +1,6 @@
+#include <modules/animation/components.h>
 #include <modules/animation/mod.h>
+#include <modules/animation/assets.h>
 
 #include <cstring>
 
@@ -6,13 +8,14 @@ namespace vb {
 namespace animation {
 
 bool play(flecs::world &world, flecs::entity e, const char *id) {
-    if (!e.has<Animator, AnimationSet>()) return false;
+    if (!e.has<Animator>()) return false;
 
     Animator &a = e.get_mut<Animator>();
-    const AnimationSet &as = e.get<AnimationSet>();
+    const auto* as = assets::AssetServer::get<AnimationSet>(a.animation_set);
+    if (!as) return false;
 
-    for (i32 i = 0; i < as.clip_count; i++) {
-        if (as.clips[i].id && std::strcmp(as.clips[i].id, id) == 0) {
+    for (i32 i = 0; i < as->clip_count; i++) {
+        if (as->clips[i].id && std::strcmp(as->clips[i].id, id) == 0) {
             a.clip_idx = i;
             a.frame_idx = 0;
             a.timer = 0.0f;
@@ -30,6 +33,8 @@ module::module(flecs::world &world) {
 
     world.component<AnimationSet>();
     world.component<Animator>();
+
+    assets();
 
     world.system<Animator, const AnimationSet>("Animate")
         .each([](flecs::iter &it, size_t, Animator &a, const AnimationSet &as) {

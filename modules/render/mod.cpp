@@ -1,6 +1,7 @@
+#include "modules/assets/components.h"
 #include <modules/render/mod.h>
 #include <modules/render/assets.h>
-#include <modules/animation/mod.h>
+#include <modules/animation/components.h>
 #include <modules/assets/mod.h>
 #include <modules/base/components.h>
 #include <modules/physics/components.h>
@@ -19,12 +20,15 @@ module::module(flecs::world &world) {
     assets();
 
 
-    world.system<Sprite, animation::Animator, const animation::AnimationSet>("SpriteAnimation")
-        .each([](Sprite &sprite, animation::Animator &anim, const animation::AnimationSet &set) {
-            const i32 clip_index = anim.clip_idx;
-            if (clip_index < 0 || clip_index >= set.clip_count) return;
+    world.system<Sprite, animation::Animator>("SpriteAnimation")
+        .each([](Sprite &sprite, animation::Animator &anim) {
+            auto *set = assets::AssetServer::get<animation::AnimationSet>(anim.animation_set);
+            if (!set) return;
 
-            const animation::AnimationClip &clip = set.clips[clip_index];
+            const i32 clip_index = anim.clip_idx;
+            if (clip_index < 0 || clip_index >= set->clip_count) return;
+
+            const animation::AnimationClip &clip = set->clips[clip_index];
             if (!clip.frames || clip.frame_count <= 0 || anim.frame_idx < 0 || anim.frame_idx >= clip.frame_count) {
                 return;
             }
