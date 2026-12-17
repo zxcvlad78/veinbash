@@ -36,12 +36,16 @@ module::module(flecs::world &world) {
 
     assets();
 
-    world.system<Animator, const AnimationSet>("Animate")
-        .each([](flecs::iter &it, size_t, Animator &a, const AnimationSet &as) {
+    world.system<Animator>("Animate")
+        .each([](flecs::iter &it, size_t, Animator &a) {
             if (a.finished) return;
-            if (a.clip_idx < 0 || a.clip_idx >= as.clip_count) return;
+            
+            const AnimationSet *as = assets::AssetServer::get<AnimationSet>(a.animation_set); 
+            
+            if (!as) return;
+            if (a.clip_idx < 0 || a.clip_idx >= as->clip_count) return;
 
-            const AnimationClip &c = as.clips[a.clip_idx];
+            const AnimationClip &c = as->clips[a.clip_idx];
             if (!c.frames || c.frame_count <= 0) return;
 
             a.timer += it.delta_time();

@@ -35,7 +35,12 @@ bool parse_animation_set(const uint8_t* bytes, size_t size, vb::animation::Anima
     }
 
     simdjson::ondemand::array clips_arr;
+
     if (root["clips"].get_array().get(clips_arr) == simdjson::SUCCESS) {
+        size_t clips_count = clips_arr.count_elements();
+        out_set->clips = new vb::animation::AnimationClip[clips_count];
+        out_set->clip_count = 0;
+
         for (auto clip_val : clips_arr) {
             simdjson::ondemand::object clip_obj;
             if (clip_val.get_object().get(clip_obj) != simdjson::SUCCESS) {
@@ -48,7 +53,12 @@ bool parse_animation_set(const uint8_t* bytes, size_t size, vb::animation::Anima
             }
 
             float clip_frame_time = 0.0f;
-            if (clip_obj["id"].get_float().get(clip_frame_time) != simdjson::SUCCESS) {
+            if (clip_obj["frame_time"].get_float().get(clip_frame_time) != simdjson::SUCCESS) {
+                return false;
+            }
+
+            bool clip_loop;
+            if (clip_obj["loop"].get_bool().get(clip_loop) != simdjson::SUCCESS) {
                 return false;
             }
 
@@ -59,7 +69,10 @@ bool parse_animation_set(const uint8_t* bytes, size_t size, vb::animation::Anima
 
             auto& clip = out_set->clips[out_set->clip_count];
 
-            int frame_idx;
+            size_t frames_count = frames_array.count_elements();
+            clip.frames = new vb::animation::AnimationFrame[frames_count];
+            clip.frame_count = 0;
+            int frame_idx = 0;
             for (auto frame_val : frames_array) {
                 simdjson::ondemand::array rect_arr;
                 if (frame_val.get_array().get(rect_arr) != simdjson::SUCCESS) {
@@ -75,12 +88,15 @@ bool parse_animation_set(const uint8_t* bytes, size_t size, vb::animation::Anima
                     ++it;
                 }
 
-                clip.frames[frame_idx++] = vb::animation::AnimationFrame{
+                clip.loop = clip_loop;
+                clip.frame_time = clip_frame_time;
+                clip.frame_count++;
+                clip.frames[frame_idx++] = vb::animation::AnimationFrame{Rectangle{
                     static_cast<f32>(rect[0]),
                     static_cast<f32>(rect[1]),
                     static_cast<f32>(rect[2]),
                     static_cast<f32>(rect[3])
-                };
+                }};
             }
 
             

@@ -1,3 +1,4 @@
+#include "modules/assets/components.h"
 #include <modules/game/mod.h>
 
 #include <modules/animation/mod.h>
@@ -39,10 +40,10 @@ module::module(flecs::world &world) {
     init_window();
 
     world.import<base::module>();
-    world.import<physics::module>();
-    world.import<animation::module>();
-    world.import<scene::module>();
     world.import<assets::module>();
+    world.import<physics::module>();
+    world.import<scene::module>();
+    world.import<animation::module>();
     world.import<character::module>();
     world.import<weapon::module>();
     world.import<render::module>();
@@ -53,18 +54,8 @@ module::module(flecs::world &world) {
         return;
     }
 
-
-    static animation::AnimationFrame idle_frames[2];
-    for (int i = 0; i < 2; ++i) {
-        idle_frames[i] = animation::AnimationFrame{{i * 16.0f, 0.0f, 16.0f, 32.0f}};
-    }
-
-    static animation::AnimationClip clips[2] = {
-        {"idle", idle_frames, 2, 1.0f, true},
-        {"walk", idle_frames, 2, 10.0f, true},
-    };
-
-    assets::AssetId player_texture = assets::AssetServer::load("textures/character.png");
+    auto player_animation = assets::AssetServer::load("animations/player.json");
+    auto player_texture   = assets::AssetServer::load("textures/character.png");
 
     flecs::entity player = scene::spawn(world, scene_entity, "Player")
         .set<base::Transform2D>({{640.0f, 320.0f}, {2.0f, 2.0f}, 0.0f})
@@ -73,8 +64,9 @@ module::module(flecs::world &world) {
         .set<physics::Velocity>({{0.0f, 0.0f}, 0.0f})
         .set<physics::WishVelocity>({{0.0f, 0.0f}, 0.0f})
         .set<render::Sprite>({player_texture, {0.0f, 0.0f, 16.0f, 32.0f}})
-        .set<animation::Animator>({0, 0, 0, 0.0f, false})
-        .set<physics::RectCollider>({16.0f, 32.0f});
+        .set<animation::Animator>({0, 0, 0.0f, player_animation, false})
+        .set<physics::RectCollider>({16.0f, 32.0f})
+    ;
 
     animation::play(world, player, "idle");
 
@@ -84,14 +76,16 @@ module::module(flecs::world &world) {
         .set<physics::Velocity>({{50.0f, 50.0f}, 0.0f})
         .set<physics::RectCollider>({16.0f, 16.0f})
         .set<weapon::Damage>({5.0f})
-        .set<render::Sprite>({bullet_texture, {0.0f, 0.0f, 16.0f, 16.0f}});
+        .set<render::Sprite>({bullet_texture, {0.0f, 0.0f, 16.0f, 16.0f}})
+    ;
     
     bullet.add<weapon::Projectile>();
 
     flecs::entity physics_pipeline = world.pipeline("Physics")
         .with(flecs::System)
         .with<vb::physics::FixedUpdate>()
-        .build();
+        .build()
+    ;
 
     float accumulator = 0.0f;
     while (!WindowShouldClose()) {
