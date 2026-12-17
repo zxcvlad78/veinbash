@@ -33,7 +33,7 @@ struct Animator {
     bool finished = false;
 };
 
-bool play(flecs::world &world, flecs::entity e, const char *id);
+bool play(flecs::entity e, const char *id, bool reset = false);
 
 }
 }

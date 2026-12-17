@@ -51,17 +51,19 @@ module::module(flecs::world &world) {
             Vector2 origin{0.0f, 0.0f};
             DrawTexturePro(*texture, s.rect, dest, origin, t.rotation, WHITE);
         });
-    world.system<const base::Transform2D, const physics::RectCollider>("DrawDebug")
-        .kind(flecs::PostUpdate)
-        .each([](flecs::iter &it, size_t, const base::Transform2D &t, const physics::RectCollider &rc) {
-            DrawRectangleRec({
-                t.translation.x,
-                t.translation.y,
-                rc.size.x * t.scale.x,
-                rc.size.y * t.scale.y},
-                {0, 255, 0, 127}
-            );
-        });
+
+    
+    // world.system<const base::Transform2D, const physics::RectCollider>("DrawDebug")
+    //     .kind(flecs::PostUpdate)
+    //     .each([](flecs::iter &it, size_t, const base::Transform2D &t, const physics::RectCollider &rc) {
+    //         DrawRectangleRec({
+    //             t.translation.x,
+    //             t.translation.y,
+    //             rc.size.x * t.scale.x,
+    //             rc.size.y * t.scale.y},
+    //             {0, 255, 0, 127}
+    //         );
+    //     });
 }
 
 } // namespace render

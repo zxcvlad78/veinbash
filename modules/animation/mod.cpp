@@ -7,15 +7,21 @@
 namespace vb {
 namespace animation {
 
-bool play(flecs::world &world, flecs::entity e, const char *id) {
+bool play(flecs::entity e, const char *id, bool reset) {
     if (!e.has<Animator>()) return false;
 
     Animator &a = e.get_mut<Animator>();
     const auto* as = assets::AssetServer::get<AnimationSet>(a.animation_set);
     if (!as) return false;
 
+    if (!reset) {
+        if (std::strcmp(as->clips[a.clip_idx].id, id) == 0) {
+            return false;
+        }
+    }
+
     for (i32 i = 0; i < as->clip_count; i++) {
-        if (as->clips[i].id && std::strcmp(as->clips[i].id, id) == 0) {
+        if (std::strcmp(as->clips[i].id, id) == 0) {
             a.clip_idx = i;
             a.frame_idx = 0;
             a.timer = 0.0f;

@@ -68,7 +68,7 @@ module::module(flecs::world &world) {
         .set<physics::RectCollider>({16.0f, 32.0f})
     ;
 
-    animation::play(world, player, "idle");
+    animation::play(player, "idle");
 
     assets::AssetId bullet_texture = assets::AssetServer::load("textures/bullet.png");
     auto bullet = scene::spawn(world, scene_entity, "BulletSuka")
